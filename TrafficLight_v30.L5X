@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<RSLogix5000Content SchemaRevision="1.0" SoftwareRevision="30.00" TargetName="TrafficLight" TargetType="Program" ContainsContext="true">
+  <Program Name="TrafficLight" TestEdits="false" MainRoutineName="MainRoutine">
+    <Tags>
+      <Tag Name="StartPB" TagType="Base" DataType="BOOL"/>
+      <Tag Name="ModeSwitch" TagType="Base" DataType="BOOL"/>
+      <Tag Name="StopPB" TagType="Base" DataType="BOOL"/>
+      <Tag Name="Power" TagType="Base" DataType="BOOL"/>
+      <Tag Name="TL1_R" TagType="Base" DataType="BOOL"/>
+      <Tag Name="TL1_Y" TagType="Base" DataType="BOOL"/>
+      <Tag Name="TL1_G" TagType="Base" DataType="BOOL"/>
+      <Tag Name="TL2_R" TagType="Base" DataType="BOOL"/>
+      <Tag Name="TL2_Y" TagType="Base" DataType="BOOL"/>
+      <Tag Name="TL2_G" TagType="Base" DataType="BOOL"/>
+      <Tag Name="BlinkTimer" TagType="Base" DataType="TIMER"/>
+      <Tag Name="StdTimer" TagType="Base" DataType="TIMER"/>
+    </Tags>
+    <Routines>
+      <Routine Name="MainRoutine" Type="RLL">
+        <RLLContent>
+          <Rung Number="0" Type="N">
+            <Text><![CDATA[XIO(StopPB) BST XIC(StartPB) NXB XIC(Power) BND OTL(Power);]]></Text>
+          </Rung>
+          <Rung Number="1" Type="N">
+            <Text><![CDATA[XIC(StopPB) OTU(Power);]]></Text>
+          </Rung>
+          <Rung Number="2" Type="N">
+            <Text><![CDATA[XIC(Power) XIO(ModeSwitch) TON(BlinkTimer, 3500, 0);]]></Text>
+          </Rung>
+          <Rung Number="3" Type="N">
+            <Text><![CDATA[XIC(Power) XIO(ModeSwitch) XIC(BlinkTimer.DN) RES(BlinkTimer);]]></Text>
+          </Rung>
+          <Rung Number="4" Type="N">
+            <Text><![CDATA[XIC(Power) XIC(ModeSwitch) TON(StdTimer, 18000, 0);]]></Text>
+          </Rung>
+          <Rung Number="5" Type="N">
+            <Text><![CDATA[XIC(Power) XIC(ModeSwitch) XIC(StdTimer.DN) RES(StdTimer);]]></Text>
+          </Rung>
+          <Rung Number="6" Type="N">
+            <Text><![CDATA[XIC(Power) XIC(ModeSwitch) LES(StdTimer.ACC, 7000) OTE(TL1_G);]]></Text>
+          </Rung>
+          <Rung Number="7" Type="N">
+            <Text><![CDATA[XIC(Power) BST XIO(ModeSwitch) LES(BlinkTimer.ACC, 2000) NXB XIC(ModeSwitch) BST GEQ(StdTimer.ACC, 7000) LES(StdTimer.ACC, 9000) NXB GEQ(StdTimer.ACC, 16000) LES(StdTimer.ACC, 18000) BND BND OTE(TL1_Y);]]></Text>
+          </Rung>
+          <Rung Number="8" Type="N">
+            <Text><![CDATA[XIC(Power) XIC(ModeSwitch) BST GEQ(StdTimer.ACC, 9000) LES(StdTimer.ACC, 16000) NXB GEQ(StdTimer.ACC, 16000) LES(StdTimer.ACC, 18000) BND OTE(TL1_R);]]></Text>
+          </Rung>
+          <Rung Number="9" Type="N">
+            <Text><![CDATA[XIC(Power) XIC(ModeSwitch) GEQ(StdTimer.ACC, 9000) LES(StdTimer.ACC, 16000) OTE(TL2_G);]]></Text>
+          </Rung>
+          <Rung Number="10" Type="N">
+            <Text><![CDATA[XIC(Power) BST XIO(ModeSwitch) LES(BlinkTimer.ACC, 2000) NXB XIC(ModeSwitch) BST GEQ(StdTimer.ACC, 7000) LES(StdTimer.ACC, 9000) NXB GEQ(StdTimer.ACC, 16000) LES(StdTimer.ACC, 18000) BND BND OTE(TL2_Y);]]></Text>
+          </Rung>
+          <Rung Number="11" Type="N">
+            <Text><![CDATA[XIC(Power) XIC(ModeSwitch) BST LES(StdTimer.ACC, 7000) NXB GEQ(StdTimer.ACC, 7000) LES(StdTimer.ACC, 9000) BND OTE(TL2_R);]]></Text>
+          </Rung>
+        </RLLContent>
+      </Routine>
+    </Routines>
+  </Program>
+</RSLogix5000Content>
